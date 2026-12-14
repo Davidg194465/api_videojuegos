@@ -1,10 +1,17 @@
+
 const boton = document.getElementById("btnCargar");
 const contenedor = document.getElementById("videojuegos");
 const estado = document.getElementById("estado");
+const filtroPlataforma = document.getElementById("filtroPlataforma");
+
+let listaVideojuegos = [];
 
 boton.addEventListener("click", cargarVideojuegos);
 
+filtroPlataforma.addEventListener("change", mostrarVideojuegos);
 
+
+// CARGAR VIDEOJUEGOS
 async function cargarVideojuegos() {
 
     estado.textContent = "Cargando videojuegos...";
@@ -19,30 +26,9 @@ async function cargarVideojuegos() {
             throw new Error("Error al consultar");
         }
 
-        const juegos = await respuesta.json();
+        listaVideojuegos = await respuesta.json();
 
-        juegos.forEach(juego => {
-
-            const tarjeta = document.createElement("article");
-            tarjeta.className = "tarjeta";
-
-            tarjeta.innerHTML = `
-                <h3>🎮 ${juego.nombre}</h3>
-                <p>Plataforma: ${juego.plataforma}</p>
-                <p>Precio: $${juego.precio.toLocaleString("es-CO")}</p>
-                <button>Ver detalle</button>
-            `;
-
-            tarjeta.querySelector("button").addEventListener("click", () => {
-                verDetalle(juego.id);
-            });
-
-            contenedor.appendChild(tarjeta);
-
-        });
-
-        estado.textContent = `Se encontraron ${juegos.length} videojuegos`;
-        estado.className = "exito";
+        mostrarVideojuegos();
 
     } catch (error) {
 
@@ -53,7 +39,45 @@ async function cargarVideojuegos() {
 }
 
 
+// MOSTRAR Y FILTRAR VIDEOJUEGOS
+function mostrarVideojuegos() {
 
+    contenedor.innerHTML = "";
+
+    const plataformaSeleccionada = filtroPlataforma.value;
+
+    const juegosFiltrados = plataformaSeleccionada === "todas"
+        ? listaVideojuegos
+        : listaVideojuegos.filter(juego =>
+            juego.plataforma.toLowerCase() === plataformaSeleccionada.toLowerCase()
+        );
+
+    juegosFiltrados.forEach(juego => {
+
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "tarjeta";
+
+        tarjeta.innerHTML = `
+            <h3>🎮 ${juego.nombre}</h3>
+            <p>Plataforma: ${juego.plataforma}</p>
+            <p>Precio: $${Number(juego.precio).toLocaleString("es-CO")}</p>
+            <button>Ver detalle</button>
+        `;
+
+        tarjeta.querySelector("button").addEventListener("click", () => {
+            verDetalle(juego.id);
+        });
+
+        contenedor.appendChild(tarjeta);
+
+    });
+
+    estado.textContent = `Se encontraron ${juegosFiltrados.length} videojuegos`;
+    estado.className = "exito";
+}
+
+
+// VER DETALLES
 async function verDetalle(id) {
 
     estado.textContent = "Consultando videojuego...";
@@ -88,7 +112,7 @@ async function verDetalle(id) {
 }
 
 
-
+// REGISTRAR VIDEOJUEGOS
 const formulario = document.getElementById("formJuego");
 const respuestaPost = document.getElementById("respuestaPost");
 
@@ -130,7 +154,6 @@ formulario.addEventListener("submit", async (evento) => {
 
         formulario.reset();
 
-       
         await cargarVideojuegos();
 
     } catch (error) {
