@@ -22,5 +22,11 @@
         "nombre": "roblox",
         "plataforma": "pc",
         "precio": 15000
+    },
+    {
+        "id": 5,
+        "nombre": "fornite",
+        "plataforma": "todas",
+        "precio": 17200
     }
 ]

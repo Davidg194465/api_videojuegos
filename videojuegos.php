@@ -1,4 +1,3 @@
-
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -7,16 +6,49 @@ header("Content-Type: application/json; charset=UTF-8");
 $archivo = "videojuego.json";
 
 
+function responder($codigo, $datos) {
+    http_response_code($codigo);
+    echo json_encode($datos, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 function cargarVideojuegos($archivo) {
 
     if (!file_exists($archivo)) {
-        file_put_contents($archivo, "[]");
+        if (file_put_contents($archivo, "[]") === false) {
+            responder(500, [
+                "ok" => false,
+                "mensaje" => "No se pudo crear el archivo JSON"
+            ]);
+        }
+    }
+
+    if (!is_readable($archivo)) {
+        responder(500, [
+            "ok" => false,
+            "mensaje" => "No se puede leer el archivo JSON"
+        ]);
     }
 
     $contenido = file_get_contents($archivo);
+
+    if ($contenido === false) {
+        responder(500, [
+            "ok" => false,
+            "mensaje" => "Error al leer los videojuegos"
+        ]);
+    }
+
     $videojuegos = json_decode($contenido, true);
 
-    return is_array($videojuegos) ? $videojuegos : [];
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($videojuegos)) {
+        responder(500, [
+            "ok" => false,
+            "mensaje" => "El archivo JSON contiene información inválida"
+        ]);
+    }
+
+    return $videojuegos;
 }
 
 
@@ -27,10 +59,22 @@ function guardarVideojuegos($archivo, $videojuegos) {
         JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
     );
 
+    if ($contenido === false) {
+        return false;
+    }
+
     return file_put_contents($archivo, $contenido, LOCK_EX) !== false;
 }
 
-$metodo = $_SERVER["REQUEST_METHOD"];
+
+$metodo = $_SERVER["REQUEST_METHOD"] ?? "";
+
+if (!in_array($metodo, ["GET", "POST"])) {
+    responder(405, [
+        "ok" => false,
+        "mensaje" => "Método no permitido"
+    ]);
+}
 
 $videojuegos = cargarVideojuegos($archivo);
 
@@ -38,34 +82,33 @@ $videojuegos = cargarVideojuegos($archivo);
 
 if ($metodo === "GET") {
 
-    $id = isset($_GET["id"]) ? (int) $_GET["id"] : null;
-
-    if ($id === null) {
-        echo json_encode($videojuegos);
-        exit;
+    if (!isset($_GET["id"])) {
+        responder(200, $videojuegos);
     }
+
+    if (!ctype_digit((string) $_GET["id"]) || (int) $_GET["id"] <= 0) {
+        responder(400, [
+            "ok" => false,
+            "mensaje" => "El ID debe ser un número válido"
+        ]);
+    }
+
+    $id = (int) $_GET["id"];
 
     foreach ($videojuegos as $juego) {
 
-        if ($juego["id"] === $id) {
-
-            echo json_encode([
+        if (isset($juego["id"]) && (int) $juego["id"] === $id) {
+            responder(200, [
                 "ok" => true,
                 "videojuego" => $juego
             ]);
-
-            exit;
         }
     }
 
-    http_response_code(404);
-
-    echo json_encode([
+    responder(404, [
         "ok" => false,
         "mensaje" => "Videojuego no encontrado"
     ]);
-
-    exit;
 }
 
 
@@ -73,10 +116,24 @@ if ($metodo === "GET") {
 if ($metodo === "POST") {
 
     $entrada = file_get_contents("php://input");
+
+    if ($entrada === false || trim($entrada) === "") {
+        responder(400, [
+            "ok" => false,
+            "mensaje" => "No se recibieron datos"
+        ]);
+    }
+
     $datos = json_decode($entrada, true);
 
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($datos)) {
+        responder(400, [
+            "ok" => false,
+            "mensaje" => "El formato JSON enviado no es válido"
+        ]);
+    }
+
     if (
-        !is_array($datos) ||
         !isset($datos["nombre"], $datos["plataforma"], $datos["precio"]) ||
         !is_string($datos["nombre"]) ||
         !is_string($datos["plataforma"]) ||
@@ -85,18 +142,12 @@ if ($metodo === "POST") {
         !is_numeric($datos["precio"]) ||
         (float) $datos["precio"] <= 0
     ) {
-
-        http_response_code(400);
-
-        echo json_encode([
+        responder(400, [
             "ok" => false,
             "mensaje" => "Debes completar los tres campos correctamente"
         ]);
-
-        exit;
     }
 
-   
     $ids = array_column($videojuegos, "id");
     $nuevoId = empty($ids) ? 1 : max($ids) + 1;
 
@@ -110,35 +161,17 @@ if ($metodo === "POST") {
     $videojuegos[] = $nuevoJuego;
 
     if (!guardarVideojuegos($archivo, $videojuegos)) {
-
-        http_response_code(500);
-
-        echo json_encode([
+        responder(500, [
             "ok" => false,
             "mensaje" => "No se pudo guardar el videojuego"
         ]);
-
-        exit;
     }
 
-    http_response_code(201);
-
-    echo json_encode([
+    responder(201, [
         "ok" => true,
         "mensaje" => "Videojuego registrado correctamente",
         "videojuego" => $nuevoJuego
     ]);
-
-    exit;
 }
-
-
-
-http_response_code(405);
-
-echo json_encode([
-    "ok" => false,
-    "mensaje" => "Método no permitido"
-]);
 
 ?>
