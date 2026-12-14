@@ -38,14 +38,24 @@
 
     <section class="panel">
         <h2>Videojuegos disponibles</h2>
+<button id="btnCargar">Cargar videojuegos</button>
 
-        <button id="btnCargar">Cargar videojuegos</button>
+<div class="filtros">
+    <label for="filtroPlataforma">Filtrar por plataforma:</label>
 
-        <p id="estado"></p>
+    <select id="filtroPlataforma">
+        <option value="todas">Todas las plataformas</option>
+        <option value="PC">PC</option>
+        <option value="PlayStation">PlayStation</option>
+        <option value="Xbox">Xbox</option>
+    </select>
+</div>
 
-        <section id="videojuegos" class="grid"></section>
+<p id="estado"></p>
+
+<section id="videojuegos" class="grid"></section>
     </section>
-
+    
 </main>
 
 <script src="app.js"></script>
