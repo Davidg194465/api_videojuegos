@@ -103,47 +103,38 @@ button:hover {
 
 .tarjeta {
     background: linear-gradient(145deg, #164e63, #0f172a);
-    padding: 23px;
-    border-radius: 17px;
-    border: 1px solid #38bdf8;
+    padding: 25px;
+    border-radius: 18px;
+    border: 2px solid #38bdf8;
     box-shadow: 0 8px 20px #0004;
-    transition: .35s;
+    transition: all 0.3s ease;
     animation: aparecer .6s ease;
     position: relative;
     overflow: hidden;
-    transition: all 0.4s ease;
 }
+
 .tarjeta:hover {
-    transform: translateY(-10px) scale(1.04);
+    transform: translateY(-8px);
     border-color: #facc15;
-    box-shadow:
-        0 15px 30px #38bdf866,
-        0 0 20px #38bdf844;
-    background: linear-gradient(
-        145deg,
-        #155e75,
-        #0f172a
-    );
-}
-.tarjeta:hover h3 {
-    color: #38bdf8;
-    letter-spacing: 1px;
-    transition: .3s;
+    box-shadow: 0 15px 30px #38bdf866;
 }
 
 .tarjeta h3 {
     color: #facc15;
-    font-size: 21px;
+    font-size: 23px;
+    margin-bottom: 15px;
 }
 
 .tarjeta p {
     color: #e2e8f0;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 .tarjeta button {
     width: 100%;
+    margin-top: 15px;
 }
+
 
 /* ANIMACIÓN */
 @keyframes aparecer {
