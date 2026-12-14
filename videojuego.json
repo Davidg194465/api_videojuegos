@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "nombre": "Minecraft",
+        "plataforma": "PC",
+        "precio": 80000
+    },
+    {
+        "id": 2,
+        "nombre": "GTA V",
+        "plataforma": "PlayStation",
+        "precio": 120000
+    },
+    {
+        "id": 3,
+        "nombre": "FIFA 25",
+        "plataforma": "Xbox",
+        "precio": 150000
+    },
+    {
+        "id": 4,
+        "nombre": "roblox",
+        "plataforma": "pc",
+        "precio": 15000
+    }
+]
